@@ -43,7 +43,8 @@ just cli -i output.wav
 
 ---
 
-## Digital over Analog (HAM Radio)
+<details>
+  <summary>Digital over Analog (HAM Radio)</summary>
 
 The audio protocol is designed to be transmitted over standard analog radio links (HF/VHF/UHF) without specialized hardware.
 
@@ -56,6 +57,7 @@ The audio protocol is designed to be transmitted over standard analog radio link
 1. Connect your radio's **Audio Out** to your computer's **Line In / Mic**.
 2. Record the incoming signal as a `.wav` file (Mono is sufficient).
 3. Run the decoder: `just cli -i incoming.wav`.
+</details>
 
 ---
 
