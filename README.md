@@ -63,10 +63,11 @@ The audio protocol is designed to be transmitted over standard analog radio link
 
 | Type | Symbols | Aliases |
 | :--- | :--- | :--- |
-| **Domain** (What?) | `C`, `D`, `E`, `F`, `G`, `A`, `B`, `C#`, `Eb`, `F#`, `Ab`, `Bb` | `self`, `you`, `time`, `space`, `want`, `action`, `question`, `we`, `danger`, `joy`, `loss`, `agree` |
-| **Quality** (Feeling?) | `△`, `−`, `△7`, `ø` | `maj`/`pos`, `min`/`neg`/`-`, `open`/`hope`/`maj7`, `uncer`/`hd` |
-| **Urgency** (Timing?) | `●○○`, `●●○`, `●●●`, `●○●` | `past`, `pres`/`calm`, `urgent`/`fast`, `fut`/`imagined` |
-| **Register** (Who?) | `◯`, `◉`, `●`, `▪` | `self`/`i`, `you`/`directed`, `we`/`shared`, `world`/`collective` |
+| **Domain** (What?) | `C` <br> `D` <br> `E` <br> `F` <br> `G` <br> `A` <br> `B` <br> `C#` <br> `Eb` <br> `F#` <br> `Ab` <br> `Bb` | `self` <br> `you` <br> `time` <br> `space` <br> `want` <br> `action` <br> `question` <br> `we` <br> `danger` <br> `joy` <br> `loss` <br> `agree` |
+| **Quality** (Feeling?) | `△` <br> `−` <br> `△7` <br> `ø` | `maj`/`pos` <br> `min`/`neg`/`-` <br> `open`/`hope`/`maj7` <br> `uncer`/`hd` |
+| **Urgency** (Timing?) | `●○○` <br> `●●○` <br> `●●●` <br> `●○●` | `past` <br> `pres`/`calm` <br> `urgent`/`fast` <br> `fut`/`imagined` |
+| **Register** (Who?) | `◯` <br> `◉` <br> `●` <br> `▪` | `self`/`i` <br> `you`/`directed` <br> `we`/`shared` <br> `world`/`collective` |
+
 
 ---
 *768 Chords · 10 Bits each · URL-safe Base64 serialization*
