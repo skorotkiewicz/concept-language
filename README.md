@@ -41,8 +41,6 @@ just cli "G maj Pres Self" -o output.wav
 just cli -i output.wav
 ```
 
----
-
 <details>
   <summary>Digital over Analog (HAM Radio)</summary>
 
@@ -58,8 +56,6 @@ The audio protocol is designed to be transmitted over standard analog radio link
 2. Record the incoming signal as a `.wav` file (Mono is sufficient).
 3. Run the decoder: `just cli -i incoming.wav`.
 </details>
-
----
 
 ## Notation Reference
 
