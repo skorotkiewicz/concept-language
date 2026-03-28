@@ -511,39 +511,39 @@ const ET_BASE = 440.0;
 const ET_RATIO = 1.059463094359;
 
 const ROOTS = [
-  { note: 'C', freq: ET_BASE * ET_RATIO ** -9, domain: 'Self / identity' },
-  { note: 'D', freq: ET_BASE * ET_RATIO ** -7, domain: 'Other / you' },
-  { note: 'E', freq: ET_BASE * ET_RATIO ** -5, domain: 'Time / memory' },
-  { note: 'F', freq: ET_BASE * ET_RATIO ** -4, domain: 'Space / place' },
-  { note: 'G', freq: ET_BASE * ET_RATIO ** -2, domain: 'Need / want' },
-  { note: 'A', freq: ET_BASE * ET_RATIO ** 0,  domain: 'Action / will' },
-  { note: 'B', freq: ET_BASE * ET_RATIO ** 2,  domain: 'Question / unknown' },
-  { note: 'C#', freq: ET_BASE * ET_RATIO ** -8, domain: 'Collective / we' },
-  { note: 'Eb', freq: ET_BASE * ET_RATIO ** -6, domain: 'Danger / warning' },
-  { note: 'F#', freq: ET_BASE * ET_RATIO ** -3, domain: 'Joy / celebration' },
-  { note: 'Ab', freq: ET_BASE * ET_RATIO ** -1, domain: 'Loss / grief' },
-  { note: 'Bb', freq: ET_BASE * ET_RATIO ** 1,  domain: 'Agreement / truth' },
+  { note: 'C', freq: ET_BASE * ET_RATIO ** -9, domain: 'Self / identity', aliases: ['C', 'self', 'identity', 'i'] },
+  { note: 'D', freq: ET_BASE * ET_RATIO ** -7, domain: 'Other / you', aliases: ['D', 'other', 'you'] },
+  { note: 'E', freq: ET_BASE * ET_RATIO ** -5, domain: 'Time / memory', aliases: ['E', 'time', 'memory'] },
+  { note: 'F', freq: ET_BASE * ET_RATIO ** -4, domain: 'Space / place', aliases: ['F', 'space', 'place'] },
+  { note: 'G', freq: ET_BASE * ET_RATIO ** -2, domain: 'Need / want', aliases: ['G', 'need', 'want'] },
+  { note: 'A', freq: ET_BASE * ET_RATIO ** 0,  domain: 'Action / will', aliases: ['A', 'action', 'will'] },
+  { note: 'B', freq: ET_BASE * ET_RATIO ** 2,  domain: 'Question / unknown', aliases: ['B', 'question', 'unknown'] },
+  { note: 'C#', freq: ET_BASE * ET_RATIO ** -8, domain: 'Collective / we', aliases: ['C#', 'we', 'collective', 'c#'] },
+  { note: 'Eb', freq: ET_BASE * ET_RATIO ** -6, domain: 'Danger / warning', aliases: ['Eb', 'danger', 'warning'] },
+  { note: 'F#', freq: ET_BASE * ET_RATIO ** -3, domain: 'Joy / celebration', aliases: ['F#', 'joy', 'celebration', 'f#'] },
+  { note: 'Ab', freq: ET_BASE * ET_RATIO ** -1, domain: 'Loss / grief', aliases: ['Ab', 'loss', 'grief'] },
+  { note: 'Bb', freq: ET_BASE * ET_RATIO ** 1,  domain: 'Agreement / truth', aliases: ['Bb', 'agreement', 'truth'] },
 ];
 
 const QUALITIES = [
-  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5], aliases: ['maj', 'major', 'pos'] },
-  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5], aliases: ['min', 'minor', 'neg'] },
-  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888], aliases: ['maj7', 'major7', 'open', 'hope'] },
-  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, Math.SQRT2, 1.782], aliases: ['hd', 'halfdim', 'uncer'] },
+  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5], aliases: ['maj', 'major', 'pos', 'positive', 'affirming', '△'] },
+  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5], aliases: ['min', 'minor', 'neg', 'negative', 'difficult', '-', '−'] },
+  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888], aliases: ['open', 'hope', 'hopeful', 'maj7', 'major7', '7', '△7'] },
+  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, Math.SQRT2, 1.782], aliases: ['hd', 'halfdim', 'half-dim', 'uncer', 'uncertain', 'incomplete', 'ø'] },
 ];
 
 const URGENCIES = [
-  { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0], aliases: ['slow', 'past'] },
-  { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3], aliases: ['med', 'pres', 'medium'] },
-  { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36], aliases: ['fast', 'urgent', 'pres-urgent'] },
-  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4], aliases: ['sync', 'fut', 'future', 'imagined'] },
+  { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0], aliases: ['past', 'slow', 'memory', '●○○'] },
+  { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3], aliases: ['pres', 'present', 'med', 'medium', 'calm', '●●○'] },
+  { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36], aliases: ['urgent', 'fast', 'pres-urgent', '●●●'] },
+  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4], aliases: ['fut', 'future', 'sync', 'syncopated', 'imagined', '●○●'] },
 ];
 
 const REGISTERS = [
-  { sym: '◯', name: 'High', label: 'self (I)', mult: 2.0, aliases: ['self', 'i', 'high'] },
-  { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5, aliases: ['you', 'midhigh'] },
-  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1.0, aliases: ['we', 'shared', 'midlow'] },
-  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75, aliases: ['world', 'low', 'world', 'collective'] },
+  { sym: '◯', name: 'High', label: 'self (I)', mult: 2.0, aliases: ['self', 'i', 'high', '◯'] },
+  { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5, aliases: ['you', 'directed', 'midhigh', '◉'] },
+  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1.0, aliases: ['we', 'shared', 'midlow', '●'] },
+  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75, aliases: ['world', 'collective', 'low', '▪'] },
 ];
 
 const EXAMPLES = [

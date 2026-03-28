@@ -1,251 +1,7 @@
 use base64::{Engine as _, engine::general_purpose};
 use serde::{Deserialize, Serialize};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Root {
-    C = 0,      // Self / identity
-    D = 1,      // Other / you
-    E = 2,      // Time / memory
-    F = 3,      // Space / place
-    G = 4,      // Need / want
-    A = 5,      // Action / will
-    B = 6,      // Question / unknown
-    CSharp = 7, // Collective / we
-    Eb = 8,     // Danger / warning
-    FSharp = 9, // Joy / celebration
-    Ab = 10,    // Loss / grief
-    Bb = 11,    // Agreement / truth
-}
-
-impl Root {
-    pub const ALL: [Root; 12] = [
-        Root::C,
-        Root::D,
-        Root::E,
-        Root::F,
-        Root::G,
-        Root::A,
-        Root::B,
-        Root::CSharp,
-        Root::Eb,
-        Root::FSharp,
-        Root::Ab,
-        Root::Bb,
-    ];
-
-    pub fn symbol(&self) -> &'static str {
-        match self {
-            Root::C => "C",
-            Root::D => "D",
-            Root::E => "E",
-            Root::F => "F",
-            Root::G => "G",
-            Root::A => "A",
-            Root::B => "B",
-            Root::CSharp => "C#",
-            Root::Eb => "Eb",
-            Root::FSharp => "F#",
-            Root::Ab => "Ab",
-            Root::Bb => "Bb",
-        }
-    }
-
-    pub fn meaning(&self) -> &str {
-        match self {
-            Root::C => "Self / identity",
-            Root::D => "Other / you",
-            Root::E => "Time / memory",
-            Root::F => "Space / place",
-            Root::G => "Need / want",
-            Root::A => "Action / will",
-            Root::B => "Question / unknown",
-            Root::CSharp => "Collective / we",
-            Root::Eb => "Danger / warning",
-            Root::FSharp => "Joy / celebration",
-            Root::Ab => "Loss / grief",
-            Root::Bb => "Agreement / truth",
-        }
-    }
-
-    pub fn freq(&self) -> f64 {
-        let a = 440.0_f64;
-        let b = 1.059463094359_f64;
-        let n = match self {
-            Root::C => -9.0,
-            Root::CSharp => -8.0,
-            Root::D => -7.0,
-            Root::Eb => -6.0,
-            Root::E => -5.0,
-            Root::F => -4.0,
-            Root::FSharp => -3.0,
-            Root::G => -2.0,
-            Root::Ab => -1.0,
-            Root::A => 0.0,
-            Root::Bb => 1.0,
-            Root::B => 2.0,
-        };
-        a * b.powf(n)
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Quality {
-    Major,
-    Minor,
-    Major7,
-    HalfDiminished,
-}
-
-impl Quality {
-    pub const ALL: [Quality; 4] = [
-        Quality::Major,
-        Quality::Minor,
-        Quality::Major7,
-        Quality::HalfDiminished,
-    ];
-
-    pub fn symbol(&self) -> &'static str {
-        match self {
-            Quality::Major => "△",
-            Quality::Minor => "−",
-            Quality::Major7 => "△7",
-            Quality::HalfDiminished => "ø",
-        }
-    }
-
-    pub fn alias(&self) -> &str {
-        match self {
-            Quality::Major => "maj",
-            Quality::Minor => "min",
-            Quality::Major7 => "open",
-            Quality::HalfDiminished => "uncer",
-        }
-    }
-
-    pub fn meaning(&self) -> &str {
-        match self {
-            Quality::Major => "positive, affirming",
-            Quality::Minor => "negative, difficult",
-            Quality::Major7 => "hopeful, open",
-            Quality::HalfDiminished => "uncertain, incomplete",
-        }
-    }
-
-    pub fn ratios(&self) -> Vec<f64> {
-        match self {
-            Quality::Major => vec![1.0, 1.26, 1.5],
-            Quality::Minor => vec![1.0, 1.189, 1.5],
-            Quality::Major7 => vec![1.0, 1.26, 1.5, 1.888],
-            Quality::HalfDiminished => vec![1.0, 1.189, 1.414, 1.782],
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Urgency {
-    SlowPulse,
-    Medium,
-    FastPulse,
-    Syncopated,
-}
-
-impl Urgency {
-    pub const ALL: [Urgency; 4] = [
-        Urgency::SlowPulse,
-        Urgency::Medium,
-        Urgency::FastPulse,
-        Urgency::Syncopated,
-    ];
-
-    pub fn dots(&self) -> &'static str {
-        match self {
-            Urgency::SlowPulse => "●○○",
-            Urgency::Medium => "●●○",
-            Urgency::FastPulse => "●●●",
-            Urgency::Syncopated => "●○●",
-        }
-    }
-
-    pub fn alias(&self) -> &str {
-        match self {
-            Urgency::SlowPulse => "Past",
-            Urgency::Medium => "Pres",
-            Urgency::FastPulse => "Urgent",
-            Urgency::Syncopated => "Fut",
-        }
-    }
-
-    pub fn meaning(&self) -> &'static str {
-        match self {
-            Urgency::SlowPulse => "past / memory",
-            Urgency::Medium => "present, calm",
-            Urgency::FastPulse => "present, urgent",
-            Urgency::Syncopated => "future / imagined",
-        }
-    }
-
-    pub fn beats(&self) -> Vec<f64> {
-        match self {
-            Urgency::SlowPulse => vec![0.0],
-            Urgency::Medium => vec![0.0, 0.3],
-            Urgency::FastPulse => vec![0.0, 0.18, 0.36],
-            Urgency::Syncopated => vec![0.0, 0.4],
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Register {
-    High,
-    MidHigh,
-    MidLow,
-    Low,
-}
-
-impl Register {
-    pub const ALL: [Register; 4] = [
-        Register::High,
-        Register::MidHigh,
-        Register::MidLow,
-        Register::Low,
-    ];
-
-    pub fn symbol(&self) -> &'static str {
-        match self {
-            Register::High => "◯",
-            Register::MidHigh => "◉",
-            Register::MidLow => "●",
-            Register::Low => "▪",
-        }
-    }
-
-    pub fn alias(&self) -> &str {
-        match self {
-            Register::High => "Self",
-            Register::MidHigh => "You",
-            Register::MidLow => "We",
-            Register::Low => "World",
-        }
-    }
-
-    pub fn meaning(&self) -> &'static str {
-        match self {
-            Register::High => "self (I)",
-            Register::MidHigh => "you (directed)",
-            Register::MidLow => "we / shared",
-            Register::Low => "collective / world",
-        }
-    }
-
-    pub fn multiplier(&self) -> f64 {
-        match self {
-            Register::High => 2.0,
-            Register::MidHigh => 1.5,
-            Register::MidLow => 1.0,
-            Register::Low => 0.75,
-        }
-    }
-}
+pub mod dimensions;
+pub use crate::dimensions::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Chord {
@@ -275,7 +31,7 @@ impl Chord {
             "{}{} {} {}",
             self.root.symbol(),
             self.quality.symbol(),
-            self.urgency.dots(),
+            self.urgency.symbol(),
             self.register.symbol()
         )
     }
@@ -453,9 +209,7 @@ impl Sentence {
             .iter()
             .find(|r| {
                 let t = r_token.to_lowercase();
-                r.symbol().to_lowercase() == t
-                    || (r.meaning().to_lowercase().contains(&t) && t.len() > 3)
-                    || (matches!(r, Root::CSharp) && t == "c#")
+                r.aliases().iter().any(|&a| a.to_lowercase() == t)
             })
             .copied()?;
 
@@ -463,16 +217,7 @@ impl Sentence {
             .iter()
             .find(|q| {
                 let t = q_token.to_lowercase();
-                q.alias().to_lowercase() == t
-                    || q.symbol().to_lowercase() == t
-                    || q.meaning().to_lowercase().contains(&t)
-                    || (matches!(q, Quality::Major) && (t == "maj" || t == "major" || t == "pos"))
-                    || (matches!(q, Quality::Minor)
-                        && (t == "min" || t == "minor" || t == "-" || t == "neg"))
-                    || (matches!(q, Quality::Major7)
-                        && (t == "maj7" || t == "major7" || t == "7" || t == "open" || t == "hope"))
-                    || (matches!(q, Quality::HalfDiminished)
-                        && (t == "hd" || t == "halfdim" || t == "half-dim" || t == "uncer"))
+                q.aliases().iter().any(|&a| a.to_lowercase() == t)
             })
             .copied()?;
 
@@ -480,20 +225,7 @@ impl Sentence {
             .iter()
             .find(|u| {
                 let t = u_token.to_lowercase();
-                u.alias().to_lowercase() == t
-                    || u.dots().to_lowercase() == t
-                    || (matches!(u, Urgency::SlowPulse)
-                        && (t == "slow" || t == "past" || t == "memory"))
-                    || (matches!(u, Urgency::Medium)
-                        && (t == "med"
-                            || t == "pres"
-                            || t == "medium"
-                            || t == "present"
-                            || t == "calm"))
-                    || (matches!(u, Urgency::FastPulse)
-                        && (t == "fast" || t == "urgent" || t == "pres-urgent"))
-                    || (matches!(u, Urgency::Syncopated)
-                        && (t == "sync" || t == "fut" || t == "future" || t == "imagined"))
+                u.aliases().iter().any(|&a| a.to_lowercase() == t)
             })
             .copied()?;
 
@@ -501,15 +233,7 @@ impl Sentence {
             .iter()
             .find(|r| {
                 let t = reg_token.to_lowercase();
-                r.alias().to_lowercase() == t
-                    || r.symbol().to_lowercase() == t
-                    || (matches!(r, Register::High) && (t == "self" || t == "i" || t == "high"))
-                    || (matches!(r, Register::MidHigh)
-                        && (t == "you" || t == "midhigh" || t == "directed"))
-                    || (matches!(r, Register::MidLow)
-                        && (t == "we" || t == "shared" || t == "midlow"))
-                    || (matches!(r, Register::Low)
-                        && (t == "world" || t == "low" || t == "collective"))
+                r.aliases().iter().any(|&a| a.to_lowercase() == t)
             })
             .copied()?;
 
