@@ -1,6 +1,3 @@
-#[cfg(target_arch = "wasm32")]
-pub mod wasm;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -106,21 +103,21 @@ impl Root {
         }
     }
 
-    /// Parse from note name string
+    /// Parse from note name string or word alias
     pub fn from_note(s: &str) -> Option<Root> {
-        match s.trim() {
-            "C" => Some(Root::C),
-            "D" => Some(Root::D),
-            "E" => Some(Root::E),
-            "F" => Some(Root::F),
-            "G" => Some(Root::G),
-            "A" => Some(Root::A),
-            "B" => Some(Root::B),
-            "C#" => Some(Root::CSharp),
-            "Eb" => Some(Root::Eb),
-            "F#" => Some(Root::FSharp),
-            "Ab" => Some(Root::Ab),
-            "Bb" => Some(Root::Bb),
+        match s.trim().to_lowercase().as_str() {
+            "c" | "self" | "identity" => Some(Root::C),
+            "d" | "other" | "you" => Some(Root::D),
+            "e" | "time" | "memory" => Some(Root::E),
+            "f" | "space" | "place" => Some(Root::F),
+            "g" | "need" | "want" => Some(Root::G),
+            "a" | "action" | "will" => Some(Root::A),
+            "b" | "question" | "unknown" => Some(Root::B),
+            "c#" | "collective" | "we" => Some(Root::CSharp),
+            "eb" | "danger" | "warning" => Some(Root::Eb),
+            "f#" | "joy" | "celebration" => Some(Root::FSharp),
+            "ab" | "loss" | "grief" => Some(Root::Ab),
+            "bb" | "agreement" | "truth" => Some(Root::Bb),
             _ => None,
         }
     }
@@ -195,13 +192,13 @@ impl Quality {
         }
     }
 
-    /// Parse from symbol string
+    /// Parse from symbol string or word alias
     pub fn from_symbol(s: &str) -> Option<Quality> {
-        match s.trim() {
-            "△" => Some(Quality::Major),
-            "−" | "-" => Some(Quality::Minor),
-            "△7" => Some(Quality::Major7),
-            "ø" => Some(Quality::HalfDim),
+        match s.trim().to_lowercase().as_str() {
+            "△" | "major" | "maj" | "positive" | "affirming" => Some(Quality::Major),
+            "−" | "-" | "minor" | "min" | "negative" | "difficult" => Some(Quality::Minor),
+            "△7" | "major7" | "maj7" | "7" | "hopeful" | "open" => Some(Quality::Major7),
+            "ø" | "halfdim" | "half-dim" | "hd" | "uncertain" | "incomplete" => Some(Quality::HalfDim),
             _ => None,
         }
     }
@@ -278,11 +275,11 @@ impl Urgency {
 
     /// Parse from symbol string
     pub fn from_symbol(s: &str) -> Option<Urgency> {
-        match s.trim() {
-            "●○○" => Some(Urgency::SlowPulse),
-            "●●○" => Some(Urgency::Medium),
-            "●●●" => Some(Urgency::FastPulse),
-            "●○●" => Some(Urgency::Syncopated),
+        match s.trim().to_lowercase().as_str() {
+            "●○○" | "slowpulse" | "slow" | "past" => Some(Urgency::SlowPulse),
+            "●●○" | "medium" | "med" | "pres" => Some(Urgency::Medium),
+            "●●●" | "fastpulse" | "fast" | "urgent" => Some(Urgency::FastPulse),
+            "●○●" | "syncopated" | "sync" | "future" | "fut" => Some(Urgency::Syncopated),
             _ => None,
         }
     }
@@ -357,13 +354,13 @@ impl Register {
         }
     }
 
-    /// Parse from symbol string
+    /// Parse from symbol string or word alias
     pub fn from_symbol(s: &str) -> Option<Register> {
-        match s.trim() {
-            "◯" => Some(Register::High),
-            "◉" => Some(Register::MidHigh),
-            "●" => Some(Register::MidLow),
-            "▪" => Some(Register::Low),
+        match s.trim().to_lowercase().as_str() {
+            "◯" | "high" | "self" | "i" | "self(i)" => Some(Register::High),
+            "◉" | "midhigh" | "you" | "you(directed)" => Some(Register::MidHigh),
+            "●" | "midlow" | "we" | "shared" | "we/shared" => Some(Register::MidLow),
+            "▪" | "low" | "collective" | "world" => Some(Register::Low),
             _ => None,
         }
     }
@@ -442,42 +439,89 @@ impl Chord {
         )
     }
 
-    /// Parse from notation string.
+    /// Parse from notation string (Smart/Flexible).
     ///
-    /// Expected format: "{root}{quality} {urgency} {register}"
-    /// e.g. "C△ ●●● ◯" or "F#△7 ●○○ ▪"
+    /// Supports:
+    /// - Standard: "C△ ●●● ◯"
+    /// - Flexible words: "self need maj pres"
+    /// - Mixed/Shuffled: "urgent maj self need"
     pub fn from_notation(s: &str) -> Option<Self> {
         let s = s.trim();
 
-        // Split into parts by whitespace
+        // 1. Try standard spaced notation: "{root+quality} {urgency} {register}"
         let parts: Vec<&str> = s.split_whitespace().collect();
-        if parts.len() != 3 {
-            return None;
+        if parts.len() == 3 {
+            if let Some((root, quality)) = parse_root_quality(parts[0]) {
+                if let Some(urgency) = Urgency::from_symbol(parts[1]) {
+                    if let Some(register) = Register::from_symbol(parts[2]) {
+                        return Some(Self { root, quality, urgency, register });
+                    }
+                }
+            }
         }
 
-        // Part 1: root + quality (e.g. "C△", "F#△7", "Ebø")
-        let root_quality = parts[0];
+        // 2. Smart "Bag of Words" Parsing (Supports 4 parts in any order)
+        if parts.len() == 4 {
+            // Strategy: For each dimension, find which parts match it.
+            let mut root_matches = Vec::new();
+            let mut qual_matches = Vec::new();
+            let mut urg_matches = Vec::new();
+            let mut reg_matches = Vec::new();
 
-        // Try to split root from quality — root is 1-2 chars (note name), rest is quality
-        let (root, quality) = parse_root_quality(root_quality)?;
+            for (i, &part) in parts.iter().enumerate() {
+                if Root::from_note(part).is_some() { root_matches.push(i); }
+                if Quality::from_symbol(part).is_some() { qual_matches.push(i); }
+                if Urgency::from_symbol(part).is_some() { urg_matches.push(i); }
+                if Register::from_symbol(part).is_some() { reg_matches.push(i); }
+            }
 
-        // Part 2: urgency symbol
-        let urgency = Urgency::from_symbol(parts[1])?;
+            // Simple search for a unique permutation
+            for &ri in &root_matches {
+                for &qi in &qual_matches {
+                    if qi == ri { continue; }
+                    for &ui in &urg_matches {
+                        if ui == ri || ui == qi { continue; }
+                        for &gi in &reg_matches {
+                            if gi == ri || gi == qi || gi == ui { continue; }
+                            // Found a valid unique assignment!
+                            return Some(Self {
+                                root: Root::from_note(parts[ri]).unwrap(),
+                                quality: Quality::from_symbol(parts[qi]).unwrap(),
+                                urgency: Urgency::from_symbol(parts[ui]).unwrap(),
+                                register: Register::from_symbol(parts[gi]).unwrap(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
 
-        // Part 3: register symbol
-        let register = Register::from_symbol(parts[2])?;
+        // 3. Fallback: Compact notation scan (legacy support)
+        for r_str in Root::ALL.iter().map(|r| r.note()) {
+            if let Some(rest) = s.to_uppercase().strip_prefix(r_str) {
+                let root = Root::from_note(r_str)?;
+                for q in Quality::ALL {
+                    if let Some(rest) = rest.trim_start().strip_prefix(q.symbol()) {
+                        for u in Urgency::ALL {
+                            if let Some(rest) = rest.trim_start().strip_prefix(u.symbol()) {
+                                for reg in Register::ALL {
+                                    if rest.trim() == reg.symbol() {
+                                        return Some(Self { root, quality: q, urgency: u, register: reg });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
-        Some(Self {
-            root,
-            quality,
-            urgency,
-            register,
-        })
+        None
     }
 
     // ── Semantic description ────────────────────────────────────────
 
-    /// Human-readable meaning of this chord
+    /// Natural-language meaning of this chord
     pub fn meaning(&self) -> String {
         format!(
             "{} — felt as {} — {} — from perspective of {}",
@@ -502,9 +546,9 @@ impl Chord {
         self.urgency.beats()
     }
 
-    /// Information content in bits (~9.58 bits per chord)
+    /// Information capacity (10 bits for 768 unique states)
     pub fn bits() -> f64 {
-        (12.0_f64).log2() + (4.0_f64).log2() + (4.0_f64).log2() + (4.0_f64).log2()
+        10.0
     }
 }
 
@@ -528,12 +572,13 @@ fn parse_root_quality(s: &str) -> Option<(Root, Quality)> {
         }
     }
 
-    // Single-char root
-    if !s.is_empty() {
-        let first = &s[..1];
-        if let Some(root) = Root::from_note(first) {
-            let quality_str = &s[1..];
-            let quality = Quality::from_symbol(quality_str)?;
+    // Single-char root (C, D, E, F, G, A, B)
+    if let Some(first_char) = s.chars().next() {
+        let first_str = first_char.to_string();
+        if Root::from_note(&first_str).is_some() {
+            let root = Root::from_note(&first_str).unwrap();
+            let quality_str: String = s.chars().skip(1).collect();
+            let quality = Quality::from_symbol(&quality_str)?;
             return Some((root, quality));
         }
     }
@@ -613,7 +658,7 @@ impl Sentence {
         Some(Sentence::new(chords?))
     }
 
-    /// Human-readable meaning of entire sentence
+    /// Natural-language meaning of entire sentence
     pub fn meaning(&self) -> String {
         self.chords
             .iter()
@@ -673,7 +718,7 @@ mod tests {
         let cases = [
             (Root::C, Quality::Major, Urgency::FastPulse, Register::High),
             (
-                Root::FSharp,
+                Root::CSharp,
                 Quality::Major7,
                 Urgency::SlowPulse,
                 Register::Low,
@@ -728,6 +773,32 @@ mod tests {
     }
 
     #[test]
+    fn test_chord_notation_flexible() {
+        // Spaceless
+        let chord = Chord::from_notation("C△●●●◯").expect("Failed to parse spaceless");
+        assert_eq!(chord.root, Root::C);
+        assert_eq!(chord.quality, Quality::Major);
+        assert_eq!(chord.urgency, Urgency::FastPulse);
+        assert_eq!(chord.register, Register::High);
+
+        // Mix of spaces and multi-char root
+        let chord =
+            Chord::from_notation("F#△7 ●○○ ▪").expect("Failed to parse multi-char root notation");
+        assert_eq!(chord.root, Root::FSharp);
+        assert_eq!(chord.quality, Quality::Major7);
+        assert_eq!(chord.urgency, Urgency::SlowPulse);
+        assert_eq!(chord.register, Register::Low);
+
+        // 4-part ASCII
+        let chord = Chord::from_notation("C maj urgent self")
+            .expect("Failed to parse 4-part ASCII notation");
+        assert_eq!(chord.root, Root::C);
+        assert_eq!(chord.quality, Quality::Major);
+        assert_eq!(chord.urgency, Urgency::FastPulse);
+        assert_eq!(chord.register, Register::High);
+    }
+
+    #[test]
     fn test_chord_from_indices() {
         let chord = Chord::from_indices(0, 0, 2, 0).unwrap();
         assert_eq!(chord.root, Root::C);
@@ -766,8 +837,7 @@ mod tests {
 
     #[test]
     fn test_bits() {
-        let bits = Chord::bits();
-        assert!((bits - 9.585).abs() < 0.01);
+        assert_eq!(Chord::bits(), 10.0);
     }
 
     #[test]

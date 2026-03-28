@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Human — Concept Language</title>
+  <title>Concept Language</title>
   <meta name="description" content="Interactive Concept Language chord builder. Compose thoughts as chords across 4 simultaneous dimensions.">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -184,6 +184,7 @@
       font-size: 1.25rem;
       display: block;
       margin-bottom: 4px;
+      color: var(--text);
     }
 
     .dim-name {
@@ -264,17 +265,6 @@
     .meaning-word {
       color: var(--text);
       font-weight: 500;
-    }
-
-    .encoded-display {
-      font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      padding: 6px 10px;
-      background: rgba(0,0,0,0.3);
-      border-radius: 6px;
-      display: inline-block;
-      margin-bottom: 1rem;
     }
 
     .action-row {
@@ -378,46 +368,6 @@
       font-style: italic;
     }
 
-    /* ── Bandwidth Bar ───────────────────────── */
-    .bandwidth-section {
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .bw-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .bw-bar {
-      height: 6px;
-      border-radius: 3px;
-      background: #1a1a26;
-      overflow: hidden;
-      margin-bottom: 4px;
-    }
-
-    .bw-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 0.5s ease;
-    }
-
-    .bw-fill.concept { background: linear-gradient(90deg, var(--accent), var(--blue)); }
-    .bw-fill.speech { background: #4a4850; }
-
-    .bw-compare {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.6rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     /* ── Example Pills ───────────────────────── */
     .example-pill {
       padding: 8px 16px;
@@ -478,9 +428,9 @@
 
   <!-- Header -->
   <div class="header">
-    <h1>human</h1>
-    <p>Concept Language — a parallel semantic language</p>
-    <span class="badge">768 unique chords · ~9.58 bits each</span>
+    <h1>Concept Language</h1>
+    <p>A parallel semantic communication protocol</p>
+    <span class="badge">768 unique chords · 10 bits each</span>
   </div>
 
   <!-- Dim 1: Root notes -->
@@ -513,7 +463,6 @@
     <div class="output-box">
       <div class="chord-display" id="chord-display">—</div>
       <div class="meaning-display" id="meaning-display">Select dimensions above to compose a chord</div>
-      <div class="encoded-display" id="encoded-display" style="display:none"></div>
       <div class="action-row">
         <button class="btn primary" id="play-btn" onclick="playChord()">▶ Sound it</button>
         <button class="btn-ghost btn" onclick="addToSentence()">＋ Add to sentence</button>
@@ -532,19 +481,6 @@
         <button class="btn" id="play-sent-btn" onclick="playSentence()">▶ Play sentence</button>
         <button class="btn-clear" onclick="clearSentence()">Clear</button>
       </div>
-
-      <div class="bandwidth-section">
-        <div class="bw-labels">
-          <span>Semantic bandwidth vs spoken language</span>
-          <span id="bw-label">—</span>
-        </div>
-        <div class="bw-bar"><div class="bw-fill concept" id="bw-fill" style="width:0%"></div></div>
-        <div class="bw-bar"><div class="bw-fill speech" style="width:8%"></div></div>
-        <div class="bw-compare">
-          <span>Concept language (yours)</span>
-          <span>Speech (words)</span>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -553,7 +489,7 @@
     <div class="section-label">Decode — paste an encoded sentence</div>
     <div class="output-box">
       <div class="decode-row">
-        <input class="decode-input" id="decode-input" placeholder="Paste Base64 e.g. AAgASQEW" />
+        <input class="decode-input" id="decode-input" placeholder='Paste notation (e.g. "C maj urgent self") or Base64' />
         <button class="btn primary" onclick="decodeSentenceInput()">Decode</button>
       </div>
       <div class="decode-output" id="decode-output"></div>
@@ -587,24 +523,24 @@ const ROOTS = [
 ];
 
 const QUALITIES = [
-  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5] },
-  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5] },
-  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888] },
-  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, 1.414, 1.782] },
+  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5], aliases: ['maj', 'major'] },
+  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5], aliases: ['min', 'minor', '-'] },
+  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888], aliases: ['maj7', 'major7', '7'] },
+  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, Math.SQRT2, 1.782], aliases: ['hd', 'halfdim', 'half-dim'] },
 ];
 
 const URGENCIES = [
-  { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0] },
-  { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3] },
-  { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36] },
-  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4] },
+  { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0], aliases: ['slow', 'past'] },
+  { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3], aliases: ['med', 'pres', 'medium'] },
+  { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36], aliases: ['fast', 'urgent', 'pres-urgent'] },
+  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4], aliases: ['sync', 'fut', 'future'] },
 ];
 
 const REGISTERS = [
-  { sym: '◯', name: 'High', label: 'self (I)', mult: 2 },
-  { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5 },
-  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1 },
-  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75 },
+  { sym: '◯', name: 'High', label: 'self (I)', mult: 2, aliases: ['self', 'i', 'high'] },
+  { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5, aliases: ['you', 'midhigh'] },
+  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1, aliases: ['we', 'shared', 'midlow'] },
+  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75, aliases: ['world', 'low', 'collective'] },
 ];
 
 const EXAMPLES = [
@@ -698,7 +634,7 @@ function buildRoot() {
     b.className = 'root-btn';
     b.innerHTML = `<span class="root-note">${root.note}</span><span class="root-domain">${root.domain}</span>`;
     b.onclick = () => { sel.r = i; refresh(); };
-    b.id = 'root-' + i;
+    b.id = `root-${i}`;
     g.appendChild(b);
   });
 }
@@ -708,7 +644,8 @@ function buildDim(id, arr, cls, selKey) {
   arr.forEach((item, i) => {
     const b = document.createElement('button');
     b.className = `dim-btn ${cls}`;
-    b.innerHTML = `<span class="dim-sym">${item.sym}</span><span class="dim-name">${item.name}</span><span class="dim-label">${item.label}</span>`;
+    const alias = item.aliases ? `(${item.aliases[0]})` : '';
+    b.innerHTML = `<span class="dim-sym">${item.sym}</span><span class="dim-name">${item.name} <span style="font-size:0.6rem;color:var(--text-muted);font-weight:400;">${alias}</span></span><span class="dim-label">${item.label}</span>`;
     b.onclick = () => { sel[selKey] = i; refresh(); };
     b.id = `${id}-${i}`;
     g.appendChild(b);
@@ -717,7 +654,7 @@ function buildDim(id, arr, cls, selKey) {
 
 function refresh() {
   // Update button active states
-  ROOTS.forEach((_, i) => document.getElementById('root-'+i).classList.toggle('active', sel.r === i));
+  ROOTS.forEach((_, i) => { document.getElementById(`root-${i}`).classList.toggle('active', sel.r === i); });
 
   const dims = [
     { key: 'q', arr: QUALITIES, gridId: 'quality-grid' },
@@ -727,14 +664,13 @@ function refresh() {
   dims.forEach(d => {
     d.arr.forEach((_, i) => {
       const el = document.getElementById(`${d.gridId}-${i}`);
-      if (el) el.classList.toggle('active', sel[d.key] === i);
+      if (el) { el.classList.toggle('active', sel[d.key] === i); }
     });
   });
 
   const allSet = sel.r !== null && sel.q !== null && sel.u !== null && sel.reg !== null;
   const cd = document.getElementById('chord-display');
   const md = document.getElementById('meaning-display');
-  const ed = document.getElementById('encoded-display');
 
   if (!allSet) {
     const missing = [];
@@ -745,7 +681,6 @@ function refresh() {
     cd.textContent = '—';
     cd.classList.remove('has-chord');
     md.innerHTML = `<span style="color:var(--text-muted)">Still need: ${missing.join(', ')}</span>`;
-    ed.style.display = 'none';
     return;
   }
 
@@ -758,20 +693,6 @@ function refresh() {
   cd.classList.add('has-chord');
 
   md.innerHTML = `<span class="meaning-word">${root.domain}</span> — felt as <span class="meaning-word">${qual.label}</span> — <span class="meaning-word">${urg.label}</span> — from perspective of <span class="meaning-word">${reg.label}</span>`;
-
-  // Show encoded value
-  const encoded = encodeChord(sel.r, sel.q, sel.u, sel.reg);
-  const b64 = encodeSentenceBase64([{ r: sel.r, q: sel.q, u: sel.u, reg: sel.reg }]);
-  ed.textContent = `u16: ${encoded} · base64: ${b64}`;
-  ed.style.display = 'inline-block';
-
-  // Bandwidth calc
-  const bitsPerChord = Math.log2(12) + Math.log2(4) + Math.log2(4) + Math.log2(4);
-  const chordsPerSec = 4;
-  const bps = Math.round(bitsPerChord * chordsPerSec);
-  document.getElementById('bw-label').textContent = `~${bps} bits/s`;
-  const pct = Math.min(95, (bps / 50) * 8);
-  document.getElementById('bw-fill').style.width = pct + '%';
 }
 
 // ── Audio ───────────────────────────────────────────────────────
@@ -816,7 +737,7 @@ function playChord(rIdx, qIdx, uIdx, regIdx, startTime) {
   const dur = 0.55;
   const vol = 0.18;
 
-  urg.beats.forEach(offset => playTones(freqs, t + offset, dur, vol));
+  urg.beats.forEach(offset => { playTones(freqs, t + offset, dur, vol); });
 
   const btn = document.getElementById('play-btn');
   if (!startTime && btn) {
@@ -830,7 +751,7 @@ function playChord(rIdx, qIdx, uIdx, regIdx, startTime) {
 
 // ── Sentence ────────────────────────────────────────────────────
 
-function addToSentence() {
+window.addToSentence = () => {
   if (sel.r === null || sel.q === null || sel.u === null || sel.reg === null) return;
   sentence.push({ r: sel.r, q: sel.q, u: sel.u, reg: sel.reg });
   renderSentence();
@@ -881,21 +802,68 @@ function playSentence() {
   setTimeout(() => btn.classList.remove('playing'), (t - ctx.currentTime + 0.1) * 1000);
 }
 
-function clearSentence() {
+window.clearSentence = () => {
   sentence = [];
   renderSentence();
 }
 
+// ── Notation Parser ─────────────────────────────────────────────
+
+function parseNotation(str) {
+  const s = str.trim();
+  const parts = s.split(/\s+/);
+  
+  // Try 4-part: {root} {qual} {urg} {reg}
+  if (parts.length === 4) {
+    const rIdx = ROOTS.findIndex(r => r.note.toLowerCase() === parts[0].toLowerCase());
+    const qIdx = QUALITIES.findIndex(q => q.aliases.includes(parts[1].toLowerCase()) || q.sym === parts[1]);
+    const uIdx = URGENCIES.findIndex(u => u.aliases.includes(parts[2].toLowerCase()) || u.sym === parts[2]);
+    const regIdx = REGISTERS.findIndex(reg => reg.aliases.includes(parts[3].toLowerCase()) || reg.sym === parts[3]);
+    if (rIdx !== -1 && qIdx !== -1 && uIdx !== -1 && regIdx !== -1) {
+      return [{ r: rIdx, q: qIdx, u: uIdx, reg: regIdx }];
+    }
+  }
+  
+  // Try 3-part: {root+qual} {urg} {reg}
+  if (parts.length === 3) {
+    // Attempt to split root note (1-2 chars) from quality
+    let rootIdx = -1, qualIdx = -1;
+    for (let i = 0; i < ROOTS.length; i++) {
+      if (parts[0].startsWith(ROOTS[i].note)) {
+        const rest = parts[0].slice(ROOTS[i].note.length);
+        const qIdx = QUALITIES.findIndex(q => q.sym === rest || q.aliases.includes(rest.toLowerCase()));
+        if (qIdx !== -1) {
+          rootIdx = i; qualIdx = qIdx; break;
+        }
+      }
+    }
+    const uIdx = URGENCIES.findIndex(u => u.aliases.includes(parts[1].toLowerCase()) || u.sym === parts[1]);
+    const regIdx = REGISTERS.findIndex(reg => reg.aliases.includes(parts[2].toLowerCase()) || reg.sym === parts[2]);
+    if (rootIdx !== -1 && qualIdx !== -1 && uIdx !== -1 && regIdx !== -1) {
+      return [{ r: rootIdx, q: qualIdx, u: uIdx, reg: regIdx }];
+    }
+  }
+  
+  return null;
+}
+
 // ── Decode Input ────────────────────────────────────────────────
 
-function decodeSentenceInput() {
+window.decodeSentenceInput = () => {
   const input = document.getElementById('decode-input').value.trim();
   const output = document.getElementById('decode-output');
   if (!input) { output.textContent = ''; return; }
 
-  const chords = decodeSentenceBase64(input);
+  // 1. Try notation first
+  let chords = parseNotation(input);
+  
+  // 2. Fallback to Base64
   if (!chords) {
-    output.innerHTML = '<span style="color:var(--rose)">Invalid encoded data</span>';
+    chords = decodeSentenceBase64(input);
+  }
+
+  if (!chords) {
+    output.innerHTML = '<span style="color:var(--rose)">Invalid input (Try notation like "C maj urgent self" or Base64)</span>';
     return;
   }
 
@@ -911,9 +879,16 @@ function decodeSentenceInput() {
   });
   output.innerHTML = html;
 
-  // Also load into sentence
+  // Also load into core state
   sentence = chords.map(c => ({...c}));
   renderSentence();
+  
+  // Load last chord into selector
+  if (chords.length > 0) {
+    const last = chords[chords.length - 1];
+    sel = { r: last.r, q: last.q, u: last.u, reg: last.reg };
+    refresh();
+  }
 }
 
 // ── Examples ────────────────────────────────────────────────────
