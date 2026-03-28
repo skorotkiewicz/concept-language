@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human — Concept Language</title>
+  <meta name="description" content="Interactive Concept Language chord builder. Compose thoughts as chords across 4 simultaneous dimensions.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-hover: #1a1a26;
+      --bg-active: #1e1535;
+      --border: #2a2a3a;
+      --border-active: #7c6bf0;
+      --text: #e8e6f0;
+      --text-dim: #8a889a;
+      --text-muted: #5a586a;
+      --accent: #7c6bf0;
+      --accent-glow: rgba(124, 107, 240, 0.15);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #f87171;
+      --blue: #60a5fa;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Header ─────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #7c6bf0, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: var(--text-dim);
+      font-size: 0.875rem;
+    }
+
+    .header .badge {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      background: var(--accent-glow);
+      border: 1px solid rgba(124, 107, 240, 0.3);
+      border-radius: 20px;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Sections ────────────────────────────── */
+    .section {
+      margin-bottom: 1.75rem;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Root Note Grid ──────────────────────── */
+    .root-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .root-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .root-btn {
+      padding: 12px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .root-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .root-btn:hover { background: var(--bg-hover); border-color: #3a3a4a; }
+    .root-btn:hover::before { opacity: 1; }
+
+    .root-btn.active {
+      background: var(--bg-active);
+      border-color: var(--border-active);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .root-btn.active::before { opacity: 1; }
+
+    .root-note {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .root-btn.active .root-note { color: var(--accent); }
+
+    .root-domain {
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      line-height: 1.3;
+    }
+
+    /* ── Dimension Rows ──────────────────────── */
+    .dim-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .dim-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .dim-btn:hover { background: var(--bg-hover); border-color: #3a3a4a; }
+
+    .dim-sym {
+      font-size: 1.25rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .dim-name {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+
+    .dim-label {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+
+    /* Quality active states */
+    .quality-btn.active {
+      background: rgba(124, 107, 240, 0.12);
+      border-color: var(--accent);
+    }
+    .quality-btn.active .dim-sym { color: var(--accent); }
+
+    /* Urgency active states */
+    .urgency-btn.active {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: var(--amber);
+    }
+    .urgency-btn.active .dim-sym { color: var(--amber); }
+
+    /* Register active states */
+    .register-btn.active {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: var(--green);
+    }
+    .register-btn.active .dim-sym { color: var(--green); }
+
+    /* ── Output Box ──────────────────────────── */
+    .output-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .output-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--green), var(--amber));
+      opacity: 0.6;
+    }
+
+    .chord-display {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      font-feature-settings: 'kern' 1;
+    }
+
+    .chord-display.has-chord {
+      background: linear-gradient(135deg, #e8e6f0, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .meaning-display {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .meaning-word {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .encoded-display {
+      font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover { background: var(--bg-hover); border-color: #3a3a4a; }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #6b5bd4; }
+
+    .btn.playing {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      animation: pulse-glow 0.6s ease infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 8px var(--accent-glow); }
+      50% { box-shadow: 0 0 20px rgba(124, 107, 240, 0.4); }
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-dim); }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px 14px;
+      font-size: 0.75rem;
+      font-family: inherit;
+    }
+    .btn-clear:hover { color: var(--rose); }
+
+    /* ── Sentence ────────────────────────────── */
+    .sentence-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      min-height: 36px;
+    }
+
+    .chord-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-hover);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chord-pill:hover {
+      border-color: var(--rose);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .pill-notes {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .empty-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ── Bandwidth Bar ───────────────────────── */
+    .bandwidth-section {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bw-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .bw-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: #1a1a26;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .bw-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .bw-fill.concept { background: linear-gradient(90deg, var(--accent), var(--blue)); }
+    .bw-fill.speech { background: #4a4850; }
+
+    .bw-compare {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── Example Pills ───────────────────────── */
+    .example-pill {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .example-pill:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ── Decode Panel ────────────────────────── */
+    .decode-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .decode-input:focus { border-color: var(--accent); }
+    .decode-input::placeholder { color: var(--text-muted); }
+
+    .decode-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .decode-output {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>human</h1>
+    <p>Concept Language — a parallel semantic language</p>
+    <span class="badge">768 unique chords · ~9.58 bits each</span>
+  </div>
+
+  <!-- Dim 1: Root notes -->
+  <div class="section">
+    <div class="section-label">Dimension 1 — Root note · concept domain</div>
+    <div class="root-grid" id="root-grid"></div>
+  </div>
+
+  <!-- Dim 2: Quality -->
+  <div class="section">
+    <div class="section-label">Dimension 2 — Chord quality · emotional valence</div>
+    <div class="dim-row" id="quality-grid"></div>
+  </div>
+
+  <!-- Dim 3: Urgency -->
+  <div class="section">
+    <div class="section-label">Dimension 3 — Rhythm pattern · urgency / tense</div>
+    <div class="dim-row" id="urgency-grid"></div>
+  </div>
+
+  <!-- Dim 4: Register -->
+  <div class="section">
+    <div class="section-label">Dimension 4 — Register · perspective / subject</div>
+    <div class="dim-row" id="register-grid"></div>
+  </div>
+
+  <!-- Current Chord -->
+  <div class="section">
+    <div class="section-label">Current chord</div>
+    <div class="output-box">
+      <div class="chord-display" id="chord-display">—</div>
+      <div class="meaning-display" id="meaning-display">Select dimensions above to compose a chord</div>
+      <div class="encoded-display" id="encoded-display" style="display:none"></div>
+      <div class="action-row">
+        <button class="btn primary" id="play-btn" onclick="playChord()">▶ Sound it</button>
+        <button class="btn-ghost btn" onclick="addToSentence()">＋ Add to sentence</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sentence -->
+  <div class="section">
+    <div class="section-label">Sentence — sequence of chords</div>
+    <div class="output-box" style="padding-bottom:1rem;">
+      <div class="sentence-row" id="sentence-row">
+        <span class="empty-hint">No chords yet — add some above</span>
+      </div>
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn" id="play-sent-btn" onclick="playSentence()">▶ Play sentence</button>
+        <button class="btn-clear" onclick="clearSentence()">Clear</button>
+      </div>
+
+      <div class="bandwidth-section">
+        <div class="bw-labels">
+          <span>Semantic bandwidth vs spoken language</span>
+          <span id="bw-label">—</span>
+        </div>
+        <div class="bw-bar"><div class="bw-fill concept" id="bw-fill" style="width:0%"></div></div>
+        <div class="bw-bar"><div class="bw-fill speech" style="width:8%"></div></div>
+        <div class="bw-compare">
+          <span>Concept language (yours)</span>
+          <span>Speech (words)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decode -->
+  <div class="section">
+    <div class="section-label">Decode — paste an encoded sentence</div>
+    <div class="output-box">
+      <div class="decode-row">
+        <input class="decode-input" id="decode-input" placeholder="Paste Base64 e.g. AAgASQEW" />
+        <button class="btn primary" onclick="decodeSentenceInput()">Decode</button>
+      </div>
+      <div class="decode-output" id="decode-output"></div>
+    </div>
+  </div>
+
+  <!-- Examples -->
+  <div class="section">
+    <div class="section-label">Example phrases — click to load</div>
+    <div class="examples-row" id="examples-row"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Language Data (mirrors Rust lib exactly) ──────────────────────
+
+const ROOTS = [
+  { note: 'C', freq: 261.6, domain: 'Self / identity' },
+  { note: 'D', freq: 293.7, domain: 'Other / you' },
+  { note: 'E', freq: 329.6, domain: 'Time / memory' },
+  { note: 'F', freq: 349.2, domain: 'Space / place' },
+  { note: 'G', freq: 392.0, domain: 'Need / want' },
+  { note: 'A', freq: 440.0, domain: 'Action / will' },
+  { note: 'B', freq: 493.9, domain: 'Question / unknown' },
+  { note: 'C#', freq: 277.2, domain: 'Collective / we' },
+  { note: 'Eb', freq: 311.1, domain: 'Danger / warning' },
+  { note: 'F#', freq: 370.0, domain: 'Joy / celebration' },
+  { note: 'Ab', freq: 415.3, domain: 'Loss / grief' },
+  { note: 'Bb', freq: 466.2, domain: 'Agreement / truth' },
+];
+
+const QUALITIES = [
+  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5] },
+  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5] },
+  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888] },
+  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, 1.414, 1.782] },
+];
+
+const URGENCIES = [
+  { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0] },
+  { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3] },
+  { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36] },
+  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4] },
+];
+
+const REGISTERS = [
+  { sym: '◯', name: 'High', label: 'self (I)', mult: 2 },
+  { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5 },
+  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1 },
+  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75 },
+];
+
+const EXAMPLES = [
+  { label: 'I need you urgently', chords: [
+    { r:0, q:0, u:2, reg:0 },
+    { r:6, q:0, u:2, reg:1 },
+    { r:1, q:0, u:2, reg:0 },
+  ]},
+  { label: 'We lost something precious', chords: [
+    { r:7, q:1, u:0, reg:2 },
+    { r:10, q:1, u:0, reg:2 },
+    { r:4, q:1, u:0, reg:2 },
+  ]},
+  { label: 'I question the future', chords: [
+    { r:0, q:3, u:3, reg:0 },
+    { r:6, q:3, u:3, reg:0 },
+  ]},
+  { label: 'Celebrate together', chords: [
+    { r:9, q:2, u:1, reg:2 },
+    { r:7, q:0, u:1, reg:2 },
+  ]},
+  { label: 'Danger approaches us', chords: [
+    { r:8, q:1, u:2, reg:3 },
+    { r:5, q:0, u:2, reg:2 },
+  ]},
+];
+
+// ── State ────────────────────────────────────────────────────────
+
+let sel = { r: null, q: null, u: null, reg: null };
+let sentence = [];
+let audioCtx = null;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// ── Encode/Decode (mirrors Rust exactly) ────────────────────────
+
+function encodeChord(r, q, u, reg) {
+  return (r << 6) | (q << 4) | (u << 2) | reg;
+}
+
+function decodeChordVal(val) {
+  return {
+    r: (val >> 6) & 0x0F,
+    q: (val >> 4) & 0x03,
+    u: (val >> 2) & 0x03,
+    reg: val & 0x03,
+  };
+}
+
+function encodeSentenceBase64(chords) {
+  const bytes = [];
+  for (const ch of chords) {
+    const val = encodeChord(ch.r, ch.q, ch.u, ch.reg);
+    bytes.push((val >> 8) & 0xFF);
+    bytes.push(val & 0xFF);
+  }
+  // URL-safe Base64 no padding
+  let b64 = btoa(String.fromCharCode(...bytes));
+  b64 = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return b64;
+}
+
+function decodeSentenceBase64(encoded) {
+  // Restore standard Base64
+  let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  if (bytes.length % 2 !== 0) return null;
+  const chords = [];
+  for (let i = 0; i < bytes.length; i += 2) {
+    const val = (bytes[i] << 8) | bytes[i+1];
+    const ch = decodeChordVal(val);
+    if (ch.r >= 12 || ch.q >= 4 || ch.u >= 4 || ch.reg >= 4) return null;
+    chords.push(ch);
+  }
+  return chords;
+}
+
+// ── UI Builders ─────────────────────────────────────────────────
+
+function buildRoot() {
+  const g = document.getElementById('root-grid');
+  ROOTS.forEach((root, i) => {
+    const b = document.createElement('button');
+    b.className = 'root-btn';
+    b.innerHTML = `<span class="root-note">${root.note}</span><span class="root-domain">${root.domain}</span>`;
+    b.onclick = () => { sel.r = i; refresh(); };
+    b.id = 'root-' + i;
+    g.appendChild(b);
+  });
+}
+
+function buildDim(id, arr, cls, selKey) {
+  const g = document.getElementById(id);
+  arr.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = `dim-btn ${cls}`;
+    b.innerHTML = `<span class="dim-sym">${item.sym}</span><span class="dim-name">${item.name}</span><span class="dim-label">${item.label}</span>`;
+    b.onclick = () => { sel[selKey] = i; refresh(); };
+    b.id = `${id}-${i}`;
+    g.appendChild(b);
+  });
+}
+
+function refresh() {
+  // Update button active states
+  ROOTS.forEach((_, i) => document.getElementById('root-'+i).classList.toggle('active', sel.r === i));
+
+  const dims = [
+    { key: 'q', arr: QUALITIES, gridId: 'quality-grid' },
+    { key: 'u', arr: URGENCIES, gridId: 'urgency-grid' },
+    { key: 'reg', arr: REGISTERS, gridId: 'register-grid' },
+  ];
+  dims.forEach(d => {
+    d.arr.forEach((_, i) => {
+      const el = document.getElementById(`${d.gridId}-${i}`);
+      if (el) el.classList.toggle('active', sel[d.key] === i);
+    });
+  });
+
+  const allSet = sel.r !== null && sel.q !== null && sel.u !== null && sel.reg !== null;
+  const cd = document.getElementById('chord-display');
+  const md = document.getElementById('meaning-display');
+  const ed = document.getElementById('encoded-display');
+
+  if (!allSet) {
+    const missing = [];
+    if (sel.r === null) missing.push('concept domain');
+    if (sel.q === null) missing.push('emotional valence');
+    if (sel.u === null) missing.push('urgency');
+    if (sel.reg === null) missing.push('perspective');
+    cd.textContent = '—';
+    cd.classList.remove('has-chord');
+    md.innerHTML = `<span style="color:var(--text-muted)">Still need: ${missing.join(', ')}</span>`;
+    ed.style.display = 'none';
+    return;
+  }
+
+  const root = ROOTS[sel.r];
+  const qual = QUALITIES[sel.q];
+  const urg = URGENCIES[sel.u];
+  const reg = REGISTERS[sel.reg];
+
+  cd.textContent = `${root.note}${qual.sym} ${urg.sym} ${reg.sym}`;
+  cd.classList.add('has-chord');
+
+  md.innerHTML = `<span class="meaning-word">${root.domain}</span> — felt as <span class="meaning-word">${qual.label}</span> — <span class="meaning-word">${urg.label}</span> — from perspective of <span class="meaning-word">${reg.label}</span>`;
+
+  // Show encoded value
+  const encoded = encodeChord(sel.r, sel.q, sel.u, sel.reg);
+  const b64 = encodeSentenceBase64([{ r: sel.r, q: sel.q, u: sel.u, reg: sel.reg }]);
+  ed.textContent = `u16: ${encoded} · base64: ${b64}`;
+  ed.style.display = 'inline-block';
+
+  // Bandwidth calc
+  const bitsPerChord = Math.log2(12) + Math.log2(4) + Math.log2(4) + Math.log2(4);
+  const chordsPerSec = 4;
+  const bps = Math.round(bitsPerChord * chordsPerSec);
+  document.getElementById('bw-label').textContent = `~${bps} bits/s`;
+  const pct = Math.min(95, (bps / 50) * 8);
+  document.getElementById('bw-fill').style.width = pct + '%';
+}
+
+// ── Audio ───────────────────────────────────────────────────────
+
+function playTones(freqs, when, dur, vol) {
+  const ctx = getCtx();
+  freqs.forEach(freq => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(vol, when + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, when + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(when);
+    osc.stop(when + dur + 0.05);
+  });
+}
+
+function chordFreqs(rIdx, qIdx, regIdx) {
+  const root = ROOTS[rIdx];
+  const qual = QUALITIES[qIdx];
+  const reg = REGISTERS[regIdx];
+  const base = root.freq * reg.mult;
+  return qual.ratios.map(r => base * r);
+}
+
+function playChord(rIdx, qIdx, uIdx, regIdx, startTime) {
+  if (sel.r === null && rIdx === undefined) return;
+  const r = rIdx ?? sel.r;
+  const q = qIdx ?? sel.q;
+  const u = uIdx ?? sel.u;
+  const reg = regIdx ?? sel.reg;
+  if (r === null || q === null || u === null || reg === null) return;
+
+  const ctx = getCtx();
+  const freqs = chordFreqs(r, q, reg);
+  const urg = URGENCIES[u];
+  const t = startTime ?? ctx.currentTime + 0.05;
+  const dur = 0.55;
+  const vol = 0.18;
+
+  urg.beats.forEach(offset => playTones(freqs, t + offset, dur, vol));
+
+  const btn = document.getElementById('play-btn');
+  if (!startTime && btn) {
+    btn.classList.add('playing');
+    const wait = (urg.beats[urg.beats.length - 1] || 0) + dur + 0.2;
+    setTimeout(() => btn.classList.remove('playing'), wait * 1000);
+  }
+
+  return t + (urg.beats[urg.beats.length - 1] || 0) + dur + 0.15;
+}
+
+// ── Sentence ────────────────────────────────────────────────────
+
+function addToSentence() {
+  if (sel.r === null || sel.q === null || sel.u === null || sel.reg === null) return;
+  sentence.push({ r: sel.r, q: sel.q, u: sel.u, reg: sel.reg });
+  renderSentence();
+}
+
+function renderSentence() {
+  const row = document.getElementById('sentence-row');
+  row.innerHTML = '';
+  if (sentence.length === 0) {
+    row.innerHTML = '<span class="empty-hint">No chords yet — add some above</span>';
+    return;
+  }
+  sentence.forEach((ch, i) => {
+    const root = ROOTS[ch.r];
+    const qual = QUALITIES[ch.q];
+    const urg = URGENCIES[ch.u];
+    const reg = REGISTERS[ch.reg];
+    const pill = document.createElement('div');
+    pill.className = 'chord-pill';
+    pill.title = `${root.domain} / ${qual.label} / ${urg.label} / ${reg.label}`;
+    pill.innerHTML = `<span class="pill-notes">${root.note}${qual.sym}</span> <span>${urg.sym} ${reg.sym}</span>`;
+    pill.onclick = () => { sentence.splice(i, 1); renderSentence(); };
+    row.appendChild(pill);
+  });
+
+  // Show encoded sentence
+  const encoded = encodeSentenceBase64(sentence);
+  const encPill = document.createElement('span');
+  encPill.style.cssText = 'font-family:monospace;font-size:0.65rem;color:var(--text-muted);margin-left:4px;';
+  encPill.textContent = `[${encoded}]`;
+  row.appendChild(encPill);
+
+  const hint = document.createElement('span');
+  hint.style.cssText = 'font-size:0.65rem;color:var(--text-muted);';
+  hint.textContent = '(click chord to remove)';
+  row.appendChild(hint);
+}
+
+function playSentence() {
+  if (sentence.length === 0) return;
+  const ctx = getCtx();
+  let t = ctx.currentTime + 0.1;
+  sentence.forEach(ch => {
+    t = playChord(ch.r, ch.q, ch.u, ch.reg, t) ?? (t + 0.8);
+  });
+  const btn = document.getElementById('play-sent-btn');
+  btn.classList.add('playing');
+  setTimeout(() => btn.classList.remove('playing'), (t - ctx.currentTime + 0.1) * 1000);
+}
+
+function clearSentence() {
+  sentence = [];
+  renderSentence();
+}
+
+// ── Decode Input ────────────────────────────────────────────────
+
+function decodeSentenceInput() {
+  const input = document.getElementById('decode-input').value.trim();
+  const output = document.getElementById('decode-output');
+  if (!input) { output.textContent = ''; return; }
+
+  const chords = decodeSentenceBase64(input);
+  if (!chords) {
+    output.innerHTML = '<span style="color:var(--rose)">Invalid encoded data</span>';
+    return;
+  }
+
+  let html = '';
+  chords.forEach((ch, i) => {
+    const root = ROOTS[ch.r];
+    const qual = QUALITIES[ch.q];
+    const urg = URGENCIES[ch.u];
+    const reg = REGISTERS[ch.reg];
+    const notation = `${root.note}${qual.sym} ${urg.sym} ${reg.sym}`;
+    html += `<strong>${i+1}.</strong> <span style="color:var(--text);font-weight:500;">${notation}</span>\n`;
+    html += `   ${root.domain} — ${qual.label} — ${urg.label} — ${reg.label}\n\n`;
+  });
+  output.innerHTML = html;
+
+  // Also load into sentence
+  sentence = chords.map(c => ({...c}));
+  renderSentence();
+}
+
+// ── Examples ────────────────────────────────────────────────────
+
+function loadExample(ex) {
+  sentence = ex.chords.map(c => ({ ...c }));
+  if (ex.chords.length > 0) {
+    const last = ex.chords[ex.chords.length - 1];
+    sel = { r: last.r, q: last.q, u: last.u, reg: last.reg };
+    refresh();
+  }
+  renderSentence();
+  setTimeout(() => playSentence(), 200);
+}
+
+function buildExamples() {
+  const row = document.getElementById('examples-row');
+  EXAMPLES.forEach(ex => {
+    const b = document.createElement('button');
+    b.className = 'example-pill';
+    b.textContent = ex.label;
+    b.onclick = () => loadExample(ex);
+    row.appendChild(b);
+  });
+}
+
+// ── Init ────────────────────────────────────────────────────────
+
+buildRoot();
+buildDim('quality-grid', QUALITIES, 'quality-btn', 'q');
+buildDim('urgency-grid', URGENCIES, 'urgency-btn', 'u');
+buildDim('register-grid', REGISTERS, 'register-btn', 'reg');
+buildExamples();
+refresh();
+</script>
+</body>
+</html>

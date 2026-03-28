@@ -1,0 +1,22 @@
+[package]
+name = "human-language"
+version = "0.1.0"
+edition = "2024"
+description = "Encode/decode for Human Concept Language — a chord-based semantic communication language"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = "4.6"
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
