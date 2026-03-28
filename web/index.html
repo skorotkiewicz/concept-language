@@ -507,46 +507,49 @@
 <script>
 // ── Language Data (mirrors Rust lib exactly) ──────────────────────
 
+const ET_BASE = 440.0;
+const ET_RATIO = 1.059463094359;
+
 const ROOTS = [
-  { note: 'C', freq: 261.6, domain: 'Self / identity' },
-  { note: 'D', freq: 293.7, domain: 'Other / you' },
-  { note: 'E', freq: 329.6, domain: 'Time / memory' },
-  { note: 'F', freq: 349.2, domain: 'Space / place' },
-  { note: 'G', freq: 392.0, domain: 'Need / want' },
-  { note: 'A', freq: 440.0, domain: 'Action / will' },
-  { note: 'B', freq: 493.9, domain: 'Question / unknown' },
-  { note: 'C#', freq: 277.2, domain: 'Collective / we' },
-  { note: 'Eb', freq: 311.1, domain: 'Danger / warning' },
-  { note: 'F#', freq: 370.0, domain: 'Joy / celebration' },
-  { note: 'Ab', freq: 415.3, domain: 'Loss / grief' },
-  { note: 'Bb', freq: 466.2, domain: 'Agreement / truth' },
+  { note: 'C', freq: ET_BASE * ET_RATIO ** -9, domain: 'Self / identity' },
+  { note: 'D', freq: ET_BASE * ET_RATIO ** -7, domain: 'Other / you' },
+  { note: 'E', freq: ET_BASE * ET_RATIO ** -5, domain: 'Time / memory' },
+  { note: 'F', freq: ET_BASE * ET_RATIO ** -4, domain: 'Space / place' },
+  { note: 'G', freq: ET_BASE * ET_RATIO ** -2, domain: 'Need / want' },
+  { note: 'A', freq: ET_BASE * ET_RATIO ** 0,  domain: 'Action / will' },
+  { note: 'B', freq: ET_BASE * ET_RATIO ** 2,  domain: 'Question / unknown' },
+  { note: 'C#', freq: ET_BASE * ET_RATIO ** -8, domain: 'Collective / we' },
+  { note: 'Eb', freq: ET_BASE * ET_RATIO ** -6, domain: 'Danger / warning' },
+  { note: 'F#', freq: ET_BASE * ET_RATIO ** -3, domain: 'Joy / celebration' },
+  { note: 'Ab', freq: ET_BASE * ET_RATIO ** -1, domain: 'Loss / grief' },
+  { note: 'Bb', freq: ET_BASE * ET_RATIO ** 1,  domain: 'Agreement / truth' },
 ];
 
 const QUALITIES = [
-  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5], aliases: ['maj', 'major'] },
-  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5], aliases: ['min', 'minor', '-'] },
-  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888], aliases: ['maj7', 'major7', '7'] },
-  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, Math.SQRT2, 1.782], aliases: ['hd', 'halfdim', 'half-dim'] },
+  { sym: '△', name: 'Major', label: 'positive, affirming', ratios: [1, 1.26, 1.5], aliases: ['maj', 'major', 'pos'] },
+  { sym: '−', name: 'Minor', label: 'negative, difficult', ratios: [1, 1.189, 1.5], aliases: ['min', 'minor', 'neg'] },
+  { sym: '△7', name: 'Major 7', label: 'hopeful, open', ratios: [1, 1.26, 1.5, 1.888], aliases: ['maj7', 'major7', 'open', 'hope'] },
+  { sym: 'ø', name: 'Half-dim', label: 'uncertain, incomplete', ratios: [1, 1.189, Math.SQRT2, 1.782], aliases: ['hd', 'halfdim', 'uncer'] },
 ];
 
 const URGENCIES = [
   { sym: '●○○', name: 'Slow pulse', label: 'past / memory', beats: [0], aliases: ['slow', 'past'] },
   { sym: '●●○', name: 'Medium', label: 'present, calm', beats: [0, 0.3], aliases: ['med', 'pres', 'medium'] },
   { sym: '●●●', name: 'Fast pulse', label: 'present, urgent', beats: [0, 0.18, 0.36], aliases: ['fast', 'urgent', 'pres-urgent'] },
-  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4], aliases: ['sync', 'fut', 'future'] },
+  { sym: '●○●', name: 'Syncopated', label: 'future / imagined', beats: [0, 0.4], aliases: ['sync', 'fut', 'future', 'imagined'] },
 ];
 
 const REGISTERS = [
-  { sym: '◯', name: 'High', label: 'self (I)', mult: 2, aliases: ['self', 'i', 'high'] },
+  { sym: '◯', name: 'High', label: 'self (I)', mult: 2.0, aliases: ['self', 'i', 'high'] },
   { sym: '◉', name: 'Mid-high', label: 'you (directed)', mult: 1.5, aliases: ['you', 'midhigh'] },
-  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1, aliases: ['we', 'shared', 'midlow'] },
-  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75, aliases: ['world', 'low', 'collective'] },
+  { sym: '●', name: 'Mid-low', label: 'we / shared', mult: 1.0, aliases: ['we', 'shared', 'midlow'] },
+  { sym: '▪', name: 'Low', label: 'collective / world', mult: 0.75, aliases: ['world', 'low', 'world', 'collective'] },
 ];
 
 const EXAMPLES = [
   { label: 'I need you urgently', chords: [
     { r:0, q:0, u:2, reg:0 },
-    { r:6, q:0, u:2, reg:1 },
+    { r:4, q:0, u:2, reg:1 },
     { r:1, q:0, u:2, reg:0 },
   ]},
   { label: 'We lost something precious', chords: [
@@ -692,7 +695,7 @@ function refresh() {
   cd.textContent = `${root.note}${qual.sym} ${urg.sym} ${reg.sym}`;
   cd.classList.add('has-chord');
 
-  md.innerHTML = `<span class="meaning-word">${root.domain}</span> — felt as <span class="meaning-word">${qual.label}</span> — <span class="meaning-word">${urg.label}</span> — from perspective of <span class="meaning-word">${reg.label}</span>`;
+  md.innerHTML = `<span class="meaning-word">${root.note}: ${root.domain}</span> — ${qual.label} — ${urg.label} — from perspective of ${reg.label}`;
 }
 
 // ── Audio ───────────────────────────────────────────────────────
@@ -812,38 +815,77 @@ window.clearSentence = () => {
 function parseNotation(str) {
   const s = str.trim();
   const parts = s.split(/\s+/);
-  
-  // Try 4-part: {root} {qual} {urg} {reg}
+
+  // 1. Smart Bag of Words (4 parts in any order)
   if (parts.length === 4) {
-    const rIdx = ROOTS.findIndex(r => r.note.toLowerCase() === parts[0].toLowerCase());
-    const qIdx = QUALITIES.findIndex(q => q.aliases.includes(parts[1].toLowerCase()) || q.sym === parts[1]);
-    const uIdx = URGENCIES.findIndex(u => u.aliases.includes(parts[2].toLowerCase()) || u.sym === parts[2]);
-    const regIdx = REGISTERS.findIndex(reg => reg.aliases.includes(parts[3].toLowerCase()) || reg.sym === parts[3]);
+    const rootMatches = [], qualMatches = [], urgMatches = [], regMatches = [];
+    parts.forEach((p, i) => {
+      const pL = p.toLowerCase();
+      if (ROOTS.findIndex(r => r.note.toLowerCase() === pL || r.domain.toLowerCase().includes(pL)) !== -1) rootMatches.push(i);
+      if (QUALITIES.findIndex(q => q.sym === p || q.aliases.includes(pL)) !== -1) qualMatches.push(i);
+      if (URGENCIES.findIndex(u => u.sym === p || u.aliases.includes(pL)) !== -1) urgMatches.push(i);
+      if (REGISTERS.findIndex(reg => reg.sym === p || reg.aliases.includes(pL)) !== -1) regMatches.push(i);
+    });
+
+    for (const rI of rootMatches) {
+      for (const qI of qualMatches) {
+        if (qI === rI) continue;
+        for (const uI of urgMatches) {
+          if (uI === rI || uI === qI) continue;
+          for (const regI of regMatches) {
+            if (regI === rI || regI === qI || regI === uI) continue;
+            return [{
+              r: ROOTS.findIndex(r => r.note.toLowerCase() === parts[rI].toLowerCase() || r.domain.toLowerCase().includes(parts[rI].toLowerCase())),
+              q: QUALITIES.findIndex(q => q.sym === parts[qI] || q.aliases.includes(parts[qI].toLowerCase())),
+              u: URGENCIES.findIndex(u => u.sym === parts[uI] || u.aliases.includes(parts[uI].toLowerCase())),
+              reg: REGISTERS.findIndex(reg => reg.sym === parts[regI] || reg.aliases.includes(parts[regI].toLowerCase()))
+            }];
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Standard 3-part: {root+qual} {urg} {reg}
+  if (parts.length === 3) {
+    let rIdx = -1, qIdx = -1;
+    for (let i = 0; i < ROOTS.length; i++) {
+      if (parts[0].startsWith(ROOTS[i].note)) {
+        const rest = parts[0].slice(ROOTS[i].note.length);
+        const qI = QUALITIES.findIndex(q => q.sym === rest || q.aliases.includes(rest.toLowerCase()));
+        if (qI !== -1) { rIdx = i; qIdx = qI; break; }
+      }
+    }
+    const uIdx = URGENCIES.findIndex(u => u.sym === parts[1] || u.aliases.includes(parts[1].toLowerCase()));
+    const regIdx = REGISTERS.findIndex(reg => reg.sym === parts[2] || reg.aliases.includes(parts[2].toLowerCase()));
     if (rIdx !== -1 && qIdx !== -1 && uIdx !== -1 && regIdx !== -1) {
       return [{ r: rIdx, q: qIdx, u: uIdx, reg: regIdx }];
     }
   }
-  
-  // Try 3-part: {root+qual} {urg} {reg}
-  if (parts.length === 3) {
-    // Attempt to split root note (1-2 chars) from quality
-    let rootIdx = -1, qualIdx = -1;
-    for (let i = 0; i < ROOTS.length; i++) {
-      if (parts[0].startsWith(ROOTS[i].note)) {
-        const rest = parts[0].slice(ROOTS[i].note.length);
-        const qIdx = QUALITIES.findIndex(q => q.sym === rest || q.aliases.includes(rest.toLowerCase()));
-        if (qIdx !== -1) {
-          rootIdx = i; qualIdx = qIdx; break;
+
+  // 3. Compact Scanner (Spaceless)
+  for (let i = 0; i < ROOTS.length; i++) {
+    const rNote = ROOTS[i].note;
+    if (s.toUpperCase().startsWith(rNote.toUpperCase())) {
+      const rest = s.slice(rNote.length).trim();
+      for (let qJ = 0; qJ < QUALITIES.length; qJ++) {
+        if (rest.startsWith(QUALITIES[qJ].sym)) {
+          const rest2 = rest.slice(QUALITIES[qJ].sym.length).trim();
+          for (let uK = 0; uK < URGENCIES.length; uK++) {
+            if (rest2.startsWith(URGENCIES[uK].sym)) {
+              const rest3 = rest2.slice(URGENCIES[uK].sym.length).trim();
+              for (let regL = 0; regL < REGISTERS.length; regL++) {
+                if (rest3 === REGISTERS[regL].sym) {
+                  return [{ r: i, q: qJ, u: uK, reg: regL }];
+                }
+              }
+            }
+          }
         }
       }
     }
-    const uIdx = URGENCIES.findIndex(u => u.aliases.includes(parts[1].toLowerCase()) || u.sym === parts[1]);
-    const regIdx = REGISTERS.findIndex(reg => reg.aliases.includes(parts[2].toLowerCase()) || reg.sym === parts[2]);
-    if (rootIdx !== -1 && qualIdx !== -1 && uIdx !== -1 && regIdx !== -1) {
-      return [{ r: rootIdx, q: qualIdx, u: uIdx, reg: regIdx }];
-    }
   }
-  
+
   return null;
 }
 
@@ -875,7 +917,7 @@ window.decodeSentenceInput = () => {
     const reg = REGISTERS[ch.reg];
     const notation = `${root.note}${qual.sym} ${urg.sym} ${reg.sym}`;
     html += `<strong>${i+1}.</strong> <span style="color:var(--text);font-weight:500;">${notation}</span>\n`;
-    html += `   ${root.domain} — ${qual.label} — ${urg.label} — ${reg.label}\n\n`;
+    html += `   ${root.note}: ${root.domain} — ${qual.label} — ${urg.label} — ${reg.label}\n\n`;
   });
   output.innerHTML = html;
 

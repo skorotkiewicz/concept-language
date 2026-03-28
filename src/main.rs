@@ -1,106 +1,157 @@
-use clap::Parser;
-use concept_language::{Chord, Root, Sentence};
-use std::io::{self, BufRead, Write};
+use clap::{Parser, Subcommand};
+use concept_language::{Chord, Quality, Register, Root, Sentence, Urgency};
+use std::io::{self, Write};
 
-/// Concept Language CLI
-#[derive(Parser, Debug)]
+#[derive(Parser)]
 #[command(author, version, about, long_about = None)]
-struct Args {
-    /// Chord notation (e.g. "C△ ●●● ◯") or Base64-encoded sentence
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Commands>,
+
+    /// Input notation or Base64 (positional shortcut)
+    input: Option<String>,
+    /*
+    #[arg(num_args = 1..)]
     input: Vec<String>,
+    */
+    /// Output sound to WAV file
+    #[arg(short = 'o', long)]
+    wav_out: Option<String>,
 
-    /// Explicitly decode the input
-    #[arg(short, long)]
-    decode: bool,
+    /// Read sound from WAV file
+    #[arg(short = 'i', long)]
+    wav_in: Option<String>,
 
-    /// List all root notes and dimensions
-    #[arg(short, long)]
-    list: bool,
-
-    /// Show language statistics
-    #[arg(short, long)]
-    info: bool,
-
-    /// Interactive REPL chord builder
+    /// Start interactive REPL
     #[arg(short, long)]
     repl: bool,
 }
 
-fn main() {
-    let args = Args::parse();
+#[derive(Subcommand)]
+enum Commands {
+    /// Show info about the language
+    Info,
+    /// List all concept domains and emotional qualities
+    List,
+    /// Encode notation to Base64
+    Encode {
+        /// Notation (e.g. "C min past we")
+        notation: String,
+    },
+    /// Decode Base64 to notation
+    Decode {
+        /// Base64 string
+        encoded: String,
+    },
+    /// Interactive builder (REPL)
+    Repl,
+}
 
-    if args.list {
-        cmd_list();
-    } else if args.info {
-        cmd_info();
-    } else if args.repl {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = Cli::parse();
+
+    if cli.repl {
         cmd_interactive();
-    } else if !args.input.is_empty() {
-        let input: String = args.input.join(" ");
-
-        // Auto-detect decode: if no spaces and no symbols like △ ● ◯
-        let looks_like_notation = input.contains(' ')
-            || input.contains('△')
-            || input.contains('●')
-            || input.contains('◯')
-            || input.contains('|');
-
-        if args.decode || !looks_like_notation {
-            cmd_decode(&input);
-        } else {
-            cmd_encode(&input);
-        }
-    } else {
-        // No arguments and no flags: print help
-        use clap::CommandFactory;
-        let mut cmd = Args::command();
-        cmd.print_help().unwrap();
-        println!();
+        return Ok(());
     }
-}
 
-fn cmd_encode(input: &str) {
-    if input.contains('|') {
-        match Sentence::from_notation(input) {
-            Some(sentence) => {
-                let encoded = sentence.encode_base64();
-                println!("Notation:  {}", sentence.notation());
-                println!("Encoded:   {}", encoded);
-                println!("Chords:    {}", sentence.len());
-                println!("Bits:      {:.1}", sentence.total_bits());
-                println!();
-                println!("{}", sentence.meaning());
+    if let Some(wav_path) = &cli.wav_in {
+        concept_language::wav::decode_wav(wav_path);
+        return Ok(());
+    }
+
+    match &cli.command {
+        Some(Commands::Info) => cmd_info(),
+        Some(Commands::List) => cmd_list(),
+        Some(Commands::Encode { notation }) => {
+            if let Some(s) = Sentence::from_notation(notation) {
+                println!("Notation:  {}", s.notation());
+                println!("Encoded:   {}", s.encode_base64());
+                println!("Bits:      {:.1}", s.total_bits());
+                if let Some(out) = &cli.wav_out {
+                    s.to_wav(out)?;
+                    println!("Saved to:  {}", out);
+                }
+            } else {
+                eprintln!("Invalid notation: {notation}");
             }
-            None => eprintln!("Failed to parse sentence notation: {input}"),
         }
-    } else {
-        match Chord::from_notation(input) {
-            Some(chord) => {
-                let encoded = chord.encode();
-                let sentence = Sentence::new(vec![chord]);
-                println!("Notation:  {}", chord.notation());
-                println!("Encoded:   {} (u16: {})", sentence.encode_base64(), encoded);
-                println!();
-                println!("Meaning:   {}", chord.meaning());
-                println!("Freqs:     {:?} Hz", chord.frequencies());
-                println!("Beats:     {:?}", chord.beat_offsets());
+        Some(Commands::Decode { encoded }) => {
+            if let Some(s) = Sentence::decode_base64(encoded) {
+                println!("Base64:    {}", encoded);
+                println!("Notation:  {}", s.notation());
+                println!("\nMeaning:\n{}", s.meaning());
+            } else {
+                eprintln!("Invalid Base64: {encoded}");
             }
-            None => eprintln!("Failed to parse chord notation: {input}"),
         }
-    }
-}
+        Some(Commands::Repl) => cmd_interactive(),
+        None => {
+            /*
+            // VARIADIC / UNQUOTED LOGIC (Commented out):
+            if !cli.input.is_empty() {
+                let input = cli.input.join(" ");
+                // Try decoding as Base64 first
+                if let Some(s) = Sentence::decode_base64(&input) {
+                    println!("Decoded Base64: {}", input);
+                    println!("Notation:  {}", s.notation());
+                    println!("\nMeaning:\n{}", s.meaning());
+                    if let Some(out) = &cli.wav_out {
+                        s.to_wav(out)?;
+                        println!("Saved to:  {}", out);
+                    }
+                } else if let Some(s) = Sentence::from_notation(&input) {
+                    println!("Notation:  {}", s.notation());
+                    println!("Chords:    {}", s.len());
+                    println!("Bits:      {:.1}", s.total_bits());
+                    println!("\nMeaning:\n{}", s.meaning());
+                    if let Some(out) = &cli.wav_out {
+                        s.to_wav(out)?;
+                        println!("Saved to:  {}", out);
+                    } else {
+                        println!("Encoded:   {}", s.encode_base64());
+                    }
+                } else {
+                    eprintln!("Could not parse input as Base64 or Notation: {input}");
+                }
+            } else {
+                cmd_info();
+                println!("\nUse --help for usage.");
+            }
+            */
 
-fn cmd_decode(encoded: &str) {
-    match Sentence::decode_base64(encoded) {
-        Some(sentence) => {
-            println!("Notation:  {}", sentence.notation());
-            println!("Chords:    {}", sentence.len());
-            println!("Bits:      {:.1}", sentence.total_bits());
-            println!();
-            println!("{}", sentence.meaning());
+            // SMART PARSER (Prioritizes Notation):
+            if let Some(input) = &cli.input {
+                if let Some(s) = Sentence::from_notation(input) {
+                    println!("Notation:  {}", s.notation());
+                    println!("Chords:    {}", s.len());
+                    println!("Bits:      {:.1}", s.total_bits());
+                    println!("\nMeaning:\n{}", s.meaning());
+                    if let Some(out) = &cli.wav_out {
+                        s.to_wav(out)?;
+                        println!("Saved to:  {}", out);
+                    } else {
+                        println!("Encoded:   {}", s.encode_base64());
+                    }
+                } else if let Some(s) = Sentence::decode_base64(input) {
+                    println!("Decoded Base64: {}", input);
+                    println!("Notation:  {}", s.notation());
+                    println!("\nMeaning:\n{}", s.meaning());
+                    if let Some(out) = &cli.wav_out {
+                        s.to_wav(out)?;
+                        println!("Saved to:  {}", out);
+                    }
+                } else {
+                    eprintln!("Could not parse input as Notation or Base64: {input}");
+                }
+            } else {
+                cmd_info();
+                println!("\nUse --help for usage.");
+            }
         }
-        None => eprintln!("Failed to decode/parse: {encoded}"),
     }
+
+    Ok(())
 }
 
 fn cmd_info() {
@@ -123,151 +174,66 @@ fn cmd_info() {
 fn cmd_list() {
     println!("ROOT NOTES (concept domains):");
     for root in Root::ALL {
-        println!("  {:3} — {}", root.note(), root.domain());
+        println!("  {:3} — {}", root.symbol(), root.meaning());
     }
     println!();
 
     println!("QUALITIES (emotional valence):");
     println!("  TYPE   | SYM | MEANING");
     println!("  -------|-----|-------------------------");
-    println!("  maj    |  △  | positive, affirming");
-    println!("  min    |  −  | negative, difficult");
-    println!("  maj7   |  △7 | hopeful, open");
-    println!("  hd     |  ø  | uncertain, incomplete");
+    for q in Quality::ALL {
+        println!("  {:6} |  {}  | {}", q.alias(), q.symbol(), q.meaning());
+    }
     println!();
 
     println!("URGENCIES (tense/rhythm):");
     println!("  TYPE   | SYM | MEANING");
     println!("  -------|-----|-------------------------");
-    println!("  past   | ●○○ | past / memory");
-    println!("  pres   | ●●○ | present, calm");
-    println!("  urgent | ●●● | present, urgent");
-    println!("  fut    | ●○● | future / imagined");
+    for u in Urgency::ALL {
+        println!("  {:6} | {} | {}", u.alias(), u.dots(), u.meaning());
+    }
     println!();
 
     println!("REGISTERS (perspective):");
     println!("  TYPE   | SYM | MEANING");
     println!("  -------|-----|-------------------------");
-    println!("  self   |  ◯  | self (I)");
-    println!("  you    |  ◉  | you (directed)");
-    println!("  we     |  ●  | we / shared");
-    println!("  world  |  ▪  | collective / world");
+    for r in Register::ALL {
+        println!("  {:6} |  {}  | {}", r.alias(), r.symbol(), r.meaning());
+    }
 }
 
 fn cmd_interactive() {
     println!("Interactive Chord Builder");
     println!("================================");
-    println!("Type a chord notation (e.g. C maj urgent self) or 'quit' to exit.");
-    println!("Commands: list, clear, show, play, help, quit");
-    println!();
-
-    let stdin = io::stdin();
-    let mut sentence = Sentence::new(vec![]);
+    println!("Type a chord notation (e.g. C pos now self) or 'quit' to exit.");
+    println!("Commands: list, help, quit");
 
     loop {
-        if sentence.is_empty() {
-            print!("chord> ");
-        } else {
-            print!("chord [{}]> ", sentence.len());
-        }
+        print!("> ");
         io::stdout().flush().unwrap();
 
-        let mut line = String::new();
-        if stdin.lock().read_line(&mut line).is_err() || line.is_empty() {
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+        let input = input.trim();
+
+        if input == "quit" || input == "exit" {
             break;
         }
-        let line = line.trim();
-
-        if line.is_empty() {
+        if input == "list" {
+            cmd_list();
+            continue;
+        }
+        if input == "help" {
+            println!("Type dimension aliases (e.g., 'C pos now self') to build a chord.");
             continue;
         }
 
-        match line {
-            "quit" | "exit" | "q" => break,
-            "list" | "l" => cmd_list(),
-            "clear" | "c" => {
-                sentence = Sentence::new(vec![]);
-                println!("Sentence cleared.");
-            }
-            "show" | "s" => {
-                if sentence.is_empty() {
-                    println!("(empty sentence)");
-                } else {
-                    println!("Sentence: {}", sentence.notation());
-                    println!("Encoded:  {}", sentence.encode_base64());
-                    println!();
-                    println!("{}", sentence.meaning());
-                }
-            }
-            "play" | "p" => {
-                if sentence.is_empty() {
-                    println!("(empty sentence — add chords first)");
-                } else {
-                    println!("Sentence: {}", sentence.notation());
-                    println!("Encoded:  {}", sentence.encode_base64());
-                    println!("(Audio playback available in web demo)");
-                }
-            }
-            "help" | "h" | "?" => {
-                println!("Type a chord notation or paste a Base64 string to add to the sentence.");
-                println!("  Notation Example: C maj urgent self  (or Canonical: C△ ●●● ◯)");
-                println!("  Base64 Example:   ADwBvA");
-                println!();
-                println!("Commands:");
-                println!("  list, l    — Show all dimensions");
-                println!("  show, s    — Show current sentence");
-                println!("  clear, c   — Clear sentence");
-                println!("  quit, q    — Exit");
-            }
-            _ => {
-                // Try parsing as a single chord
-                if let Some(chord) = Chord::from_notation(line) {
-                    println!("  → (Chord) {}", chord.meaning());
-                    sentence.push(chord);
-                    println!(
-                        "    Sentence ({} chords): {}",
-                        sentence.len(),
-                        sentence.notation()
-                    );
-                }
-                // Try decoding as a Base64 sentence/chord
-                else if let Some(decoded) = Sentence::decode_base64(line) {
-                    println!("  → (Base64) Decoded {} chord(s)", decoded.len());
-                    for chord in decoded.chords {
-                        println!("    + {}", chord.meaning());
-                        sentence.push(chord);
-                    }
-                    println!(
-                        "    Sentence ({} chords): {}",
-                        sentence.len(),
-                        sentence.notation()
-                    );
-                }
-                // Try parsing as a multi-chord notation sentence
-                else if let Some(noted) = Sentence::from_notation(line) {
-                    println!("  → (Notation) Parsed {} chord(s)", noted.len());
-                    for chord in noted.chords {
-                        println!("    + {}", chord.meaning());
-                        sentence.push(chord);
-                    }
-                    println!(
-                        "    Sentence ({} chords): {}",
-                        sentence.len(),
-                        sentence.notation()
-                    );
-                } else {
-                    eprintln!("  Could not parse or decode: {line}");
-                    eprintln!(
-                        "  Try notation (C△ ●●● ◯) or Base64 (ADwBvA). Type 'help' for info."
-                    );
-                }
-            }
+        if let Some(s) = Sentence::from_notation(input) {
+            println!("  Notation: {}", s.notation());
+            println!("  Encoded:  {}", s.encode_base64());
+            println!("  Meaning:  {}", s.meaning());
+        } else {
+            println!("  Invalid input.");
         }
-    }
-
-    if !sentence.is_empty() {
-        println!();
-        println!("Final sentence: {}", sentence.notation());
-        println!("Encoded:        {}", sentence.encode_base64());
     }
 }

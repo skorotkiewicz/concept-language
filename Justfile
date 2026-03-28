@@ -15,9 +15,9 @@ build:
 serve:
     python3 -m http.server 8080 -d web
 
-# Run the CLI tool (usage: just cli -- "input")
-cli *args:
-    cargo run -- {{args}}
+# Run the CLI tool (usage: just cli "G maj Pres Self" -o out.wav)
+cli notation *args='':
+    cargo run -- "{{notation}}" {{args}}
 
 # Run tests
 test:
@@ -28,6 +28,7 @@ dev:
     cargo check
     cargo clippy --all-targets -- -D warnings
     cargo fmt
+    cargo shear --fix # cargo install shear first
 
 # Clean build artifacts
 clean:
